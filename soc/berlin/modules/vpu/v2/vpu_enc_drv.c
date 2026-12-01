@@ -340,7 +340,7 @@ static int vidioc_enum_framesizes(struct file *file, void *fh,
 				  struct v4l2_frmsizeenum *fsize)
 {
 	const struct hantro_fmt *fmt;
-	struct syna_vcodec_ctx *ctx = fh_to_ctx(fh);
+	struct syna_vcodec_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 
 	if (fsize->index != 0)
 		return -EINVAL;
@@ -390,7 +390,7 @@ static int vidioc_venc_querycap(struct file *file, void *priv,
 static int vidioc_venc_s_parm(struct file *file, void *priv,
 			      struct v4l2_streamparm *a)
 {
-	struct syna_vcodec_ctx *ctx = fh_to_ctx(priv);
+	struct syna_vcodec_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 	struct v4l2_fract *timeperframe = &a->parm.output.timeperframe;
 	struct syna_venc_strm_config *p = ctx->enc_params;
 
@@ -413,7 +413,7 @@ static int vidioc_venc_s_parm(struct file *file, void *priv,
 static int vidioc_venc_g_parm(struct file *file, void *priv,
 			      struct v4l2_streamparm *a)
 {
-	struct syna_vcodec_ctx *ctx = fh_to_ctx(priv);
+	struct syna_vcodec_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 	struct syna_venc_strm_config *p = ctx->enc_params;
 
 	if (a->type != V4L2_BUF_TYPE_VIDEO_OUTPUT_MPLANE)
@@ -507,7 +507,7 @@ static int hantro_try_fmt_out(struct syna_vcodec_ctx *ctx,
 static int vidioc_venc_s_fmt_cap(struct file *file, void *priv,
 				 struct v4l2_format *f)
 {
-	struct syna_vcodec_ctx *ctx = fh_to_ctx(priv);
+	struct syna_vcodec_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 	struct syna_vpu_dev *vpu = ctx->vpu;
 	struct syna_venc_strm_config *p = ctx->enc_params;
 	struct v4l2_pix_format_mplane *pix_mp = &f->fmt.pix_mp;
@@ -550,7 +550,7 @@ static int vidioc_venc_s_fmt_cap(struct file *file, void *priv,
 static int vidioc_venc_s_fmt_out(struct file *file, void *priv,
 				 struct v4l2_format *f)
 {
-	struct syna_vcodec_ctx *ctx = fh_to_ctx(priv);
+	struct syna_vcodec_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 	struct syna_vpu_dev *vpu = ctx->vpu;
 	struct syna_venc_strm_config *p = ctx->enc_params;
 	struct v4l2_pix_format_mplane *pix_mp = &f->fmt.pix_mp;
@@ -609,7 +609,7 @@ static int vidioc_venc_g_fmt(struct file *file, void *priv,
 			     struct v4l2_format *f)
 {
 	struct v4l2_pix_format_mplane *pix = &f->fmt.pix_mp;
-	struct syna_vcodec_ctx *ctx = fh_to_ctx(priv);
+	struct syna_vcodec_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 	bool capture = (!V4L2_TYPE_IS_OUTPUT(f->type));
 
 	if (capture)
@@ -623,19 +623,19 @@ static int vidioc_venc_g_fmt(struct file *file, void *priv,
 static int vidioc_try_fmt_vid_cap_mplane(struct file *file, void *priv,
 					 struct v4l2_format *f)
 {
-	return hantro_try_fmt_cap(fh_to_ctx(priv), &f->fmt.pix_mp);
+	return hantro_try_fmt_cap(fh_to_ctx(file_to_v4l2_fh(file)), &f->fmt.pix_mp);
 }
 
 static int vidioc_try_fmt_vid_out_mplane(struct file *file, void *priv,
 					 struct v4l2_format *f)
 {
-	return hantro_try_fmt_out(fh_to_ctx(priv), &f->fmt.pix_mp);
+	return hantro_try_fmt_out(fh_to_ctx(file_to_v4l2_fh(file)), &f->fmt.pix_mp);
 }
 
 static int vidioc_venc_qbuf(struct file *file, void *priv,
 			    struct v4l2_buffer *buf)
 {
-	struct syna_vcodec_ctx *ctx = fh_to_ctx(priv);
+	struct syna_vcodec_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 
 	// TA will take care of cache ops on ES buf once buf is finished.
 	if (buf->type == V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE)
@@ -647,7 +647,7 @@ static int vidioc_venc_qbuf(struct file *file, void *priv,
 static int vidioc_venc_dqbuf(struct file *file, void *priv,
 			     struct v4l2_buffer *buf)
 {
-	struct syna_vcodec_ctx *ctx = fh_to_ctx(priv);
+	struct syna_vcodec_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 
 	return v4l2_m2m_dqbuf(file, ctx->fh.m2m_ctx, buf);
 }
@@ -655,7 +655,7 @@ static int vidioc_venc_dqbuf(struct file *file, void *priv,
 static int vidioc_encoder_cmd(struct file *file, void *priv,
 			      struct v4l2_encoder_cmd *ec)
 {
-	struct syna_vcodec_ctx *ctx = fh_to_ctx(priv);
+	struct syna_vcodec_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 	struct syna_vpu_dev *vpu = ctx->vpu;
 	struct vb2_queue *src_vq, *dst_vq;
 	int ret;

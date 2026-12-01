@@ -682,7 +682,7 @@ static int vdec_set_default_graphics_fmt(struct syna_vcodec_ctx *ctx, u32 codec)
 static int vidioc_vdec_s_fmt_out(struct file *file, void *priv,
 				 struct v4l2_format *f)
 {
-	struct syna_vcodec_ctx *ctx = fh_to_ctx(priv);
+	struct syna_vcodec_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 	struct syna_vpu_dev *vpu = ctx->vpu;
 	struct syna_vdec_config *p = ctx->dec_params;
 	struct v4l2_pix_format_mplane *pix_mp = &f->fmt.pix_mp;
@@ -917,7 +917,7 @@ static int vdpu_update_dst_fmt(struct syna_vcodec_ctx *ctx,
 static int vidioc_vdec_s_fmt_cap(struct file *file, void *priv,
 				 struct v4l2_format *f)
 {
-	struct syna_vcodec_ctx *ctx = fh_to_ctx(priv);
+	struct syna_vcodec_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 	struct syna_vpu_dev *vpu = ctx->vpu;
 	struct syna_vdec_config *p = ctx->dec_params;
 	struct v4l2_pix_format_mplane *pix_mp = &f->fmt.pix_mp;
@@ -1074,7 +1074,7 @@ static int vidioc_vdec_g_fmt(struct file *file, void *priv,
 			     struct v4l2_format *f)
 {
 	struct v4l2_pix_format_mplane *pix = &f->fmt.pix_mp;
-	struct syna_vcodec_ctx *ctx = fh_to_ctx(priv);
+	struct syna_vcodec_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 	bool capture = (!V4L2_TYPE_IS_OUTPUT(f->type));
 
 	if (capture)
@@ -1087,13 +1087,13 @@ static int vidioc_vdec_g_fmt(struct file *file, void *priv,
 static int vidioc_try_fmt_vid_cap_mplane(struct file *file, void *priv,
 					 struct v4l2_format *f)
 {
-	return v4g_try_fmt(fh_to_ctx(priv), &f->fmt.pix_mp, NULL, f->type);
+	return v4g_try_fmt(fh_to_ctx(file_to_v4l2_fh(file)), &f->fmt.pix_mp, NULL, f->type);
 }
 
 static int vidioc_try_fmt_vid_out_mplane(struct file *file, void *priv,
 					 struct v4l2_format *f)
 {
-	return v4g_try_fmt(fh_to_ctx(priv), &f->fmt.pix_mp, NULL, f->type);
+	return v4g_try_fmt(fh_to_ctx(file_to_v4l2_fh(file)), &f->fmt.pix_mp, NULL, f->type);
 }
 
 static int syna_vpu_subscribe_event(struct v4l2_fh *fh,
@@ -1110,7 +1110,7 @@ static int syna_vpu_subscribe_event(struct v4l2_fh *fh,
 static int vidioc_vdec_qbuf(struct file *file, void *priv,
 			    struct v4l2_buffer *buf)
 {
-	struct syna_vcodec_ctx *ctx = fh_to_ctx(priv);
+	struct syna_vcodec_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 
 	return v4l2_m2m_qbuf(file, ctx->fh.m2m_ctx, buf);
 }
@@ -1118,7 +1118,7 @@ static int vidioc_vdec_qbuf(struct file *file, void *priv,
 static int vidioc_vdec_dqbuf(struct file *file, void *priv,
 			     struct v4l2_buffer *buf)
 {
-	struct syna_vcodec_ctx *ctx = fh_to_ctx(priv);
+	struct syna_vcodec_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 
 	return v4l2_m2m_dqbuf(file, ctx->fh.m2m_ctx, buf);
 }
@@ -1126,7 +1126,7 @@ static int vidioc_vdec_dqbuf(struct file *file, void *priv,
 static int vidioc_decoder_cmd(struct file *file, void *priv,
 			      struct v4l2_decoder_cmd *ec)
 {
-	struct syna_vcodec_ctx *ctx = fh_to_ctx(priv);
+	struct syna_vcodec_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 	struct syna_vpu_dev *vpu = ctx->vpu;
 	struct vb2_queue *src_vq, *dst_vq;
 	struct v4l2_m2m_ctx *m2m_ctx = ctx->fh.m2m_ctx;

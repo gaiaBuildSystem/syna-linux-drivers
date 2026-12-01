@@ -761,7 +761,7 @@ static void m2m_scaler_check_contigous_memory_required(struct m2m_scaler_ctx *ct
 static int m2m_scaler_enum_fmt(struct file *file, void *fh, struct v4l2_fmtdesc *f)
 {
 	const struct m2m_scaler_fmt *fmt;
-	struct m2m_scaler_ctx *ctx = fh_to_ctx(fh);
+	struct m2m_scaler_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 
 	if (f->index >= ARRAY_SIZE(m2m_scaler_formats))
 		return -EINVAL;
@@ -808,7 +808,7 @@ static void print_v4l2_pix_format_mplane(struct v4l2_pix_format_mplane *pix_mp)
 
 static int m2m_scaler_g_fmt_mp(struct file *file, void *fh, struct v4l2_format *fmt)
 {
-	struct m2m_scaler_ctx *ctx = fh_to_ctx(fh);
+	struct m2m_scaler_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 	struct v4l2_pix_format_mplane *pix_mp;
 	struct frame_info *frame = NULL;
 	u32 orig_width, orig_height;
@@ -873,7 +873,7 @@ static int m2m_scaler_g_fmt_cap_mp(struct file *file, void *fh, struct v4l2_form
 
 static int m2m_scaler_try_fmt_out_mp(struct file *file, void *fh, struct v4l2_format *fmt)
 {
-	struct m2m_scaler_ctx *ctx = fh_to_ctx(fh);
+	struct m2m_scaler_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 	struct v4l2_pix_format_mplane *pix_mp = &fmt->fmt.pix_mp;
 	const struct m2m_scaler_fmt *format = NULL;
 	struct frame_info *frame = NULL;
@@ -926,7 +926,7 @@ static int m2m_scaler_try_fmt_out_mp(struct file *file, void *fh, struct v4l2_fo
 
 static int m2m_scaler_try_fmt_cap_mp(struct file *file, void *fh, struct v4l2_format *fmt)
 {
-	struct m2m_scaler_ctx *ctx = fh_to_ctx(fh);
+	struct m2m_scaler_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 	struct v4l2_pix_format_mplane *pix_mp = &fmt->fmt.pix_mp;
 	const struct m2m_scaler_fmt *format = NULL;
 	struct frame_info *frame  = NULL;
@@ -974,7 +974,7 @@ static int m2m_scaler_try_fmt_cap_mp(struct file *file, void *fh, struct v4l2_fo
 
 static int m2m_scaler_s_fmt_mp(struct file *file, void *fh, struct v4l2_format *fmt)
 {
-	struct m2m_scaler_ctx *ctx = fh_to_ctx(fh);
+	struct m2m_scaler_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 	struct vb2_queue *vq;
 	struct frame_info *frame = NULL;
 	struct v4l2_pix_format_mplane *pix_mp = &fmt->fmt.pix_mp;
@@ -1081,7 +1081,7 @@ static int m2m_scaler_g_selection(struct file *file, void *fh,
 		struct v4l2_selection *s)
 {
 	struct frame_info *frame = NULL;
-	struct m2m_scaler_ctx *ctx = fh_to_ctx(fh);
+	struct m2m_scaler_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 
 	frame = ctx_get_selection_frame(ctx, s->type);
 	if (IS_ERR(frame)) {
@@ -1126,7 +1126,7 @@ static int m2m_scaler_s_selection(struct file *file, void *fh,
 		struct v4l2_selection *s)
 {
 	struct frame_info *frame = NULL;
-	struct m2m_scaler_ctx *ctx = fh_to_ctx(fh);
+	struct m2m_scaler_ctx *ctx = fh_to_ctx(file_to_v4l2_fh(file));
 	struct v4l2_rect *in, out;
 
 	bool valid = false;
