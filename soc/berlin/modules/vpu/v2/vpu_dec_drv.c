@@ -1049,22 +1049,28 @@ static int v4g_vdec_g_fmt_cap(struct syna_vcodec_ctx *ctx,
 	}
 
 	/* pixelformat in dst_fmt is updated by vdec_fmt_from_cur_seq_fmt() */
-	if (dst_fmt) {
+	if (ctx->dst_fmt.pixelformat) {
 		/**
 		 * we only support same resolution here,
 		 * composition or scaling would be done in S_SELECTION
 		 */
 		*pix_mp = ctx->dst_fmt;
-	} else {
-		/* return fake values here */
+	} else if (dst_fmt) {
+		/*
+		 * Headers not parsed yet: return a placeholder derived from the
+		 * OUTPUT format, as the V4L2 stateful decoder spec requires.
+		 * Userspace (e.g. GStreamer >= 1.22) calls G_FMT(CAPTURE) right
+		 * after S_FMT(OUTPUT) and reconfigures on V4L2_EVENT_SOURCE_CHANGE.
+		 */
+		memset(pix_mp, 0, sizeof(*pix_mp));
 		pix_mp->pixelformat = dst_fmt->fourcc;
 		pix_mp->width = ctx->src_fmt.width;
 		pix_mp->height = ctx->src_fmt.height;
 
-		if (v4g_try_fmt(ctx, pix_mp, &dst_fmt, cap))
+		if (v4g_try_fmt(ctx, pix_mp, NULL, cap))
 			return -EINVAL;
-
-		ctx->dst_fmt = *pix_mp;
+	} else {
+		return -EINVAL;
 	}
 
 	return 0;
