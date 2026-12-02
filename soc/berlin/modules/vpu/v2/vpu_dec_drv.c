@@ -1688,7 +1688,15 @@ static int vdec_alloc_internal_refs(struct syna_vcodec_ctx *ctx)
 	switch (ctx->src_fmt.pixelformat) {
 	case V4L2_PIX_FMT_HEVC:
 	case V4L2_PIX_FMT_H264:
-		n_refs = min_t(u32, ctx->n_req_ref_bufs + 2, 16);
+		/*
+		 * A full H.264/HEVC DPB is 16 frames plus the one being decoded,
+		 * so the firmware may ask for 17 references (max_ref_nums).
+		 * Capping at 16 left the firmware waiting forever for a free
+		 * reference (seen with level 5 High-profile streams), so only
+		 * cap at the number of slots we actually have.
+		 */
+		n_refs = min_t(u32, ctx->n_req_ref_bufs + 2,
+			       SYNA_VPU_MAX_BUF_SLOT);
 		break;
 	case V4L2_PIX_FMT_VP8:
 		n_refs = min_t(u32, ctx->n_req_ref_bufs, 4);
