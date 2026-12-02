@@ -227,6 +227,12 @@ static int vdec_job_ready(void *priv);
 static int syna_vdec_update_pop_status(struct syna_vcodec_ctx *ctx);
 static int vdec_capture_setup(struct syna_vcodec_ctx *ctx);
 
+/* true once the firmware has reported a sequence (NEW_SEQUENCE) */
+static inline bool vdec_seq_known(struct syna_vcodec_ctx *ctx)
+{
+	return ctx->ref_fmt.width && ctx->ref_fmt.plane_fmt[0].sizeimage;
+}
+
 static uint32_t vdpu_v4g_tile_stride(struct v4l2_pix_format_mplane *pix_mp,
 				     const struct v4g_fmt *vpu_fmt,
 				     uint32_t codec, bool for_vpp)
@@ -1837,7 +1843,15 @@ static int vb2ops_vdec_start_streaming(struct vb2_queue *q, unsigned int count)
 		ctx->eos = false;
 
 		dst_vq = v4l2_m2m_get_dst_vq(m2m_ctx);
-		if (!vb2_start_streaming_called(dst_vq)) {
+		/*
+		 * CAPTURE may already be streaming with only a placeholder
+		 * format (e.g. GStreamer >= 1.22 starts it before feeding any
+		 * data). Without a parsed sequence there is nothing to set up
+		 * yet, so parse first; the NEW_SEQUENCE path then emits
+		 * SOURCE_CHANGE and the capture is set up on its re-STREAMON.
+		 */
+		if (!vb2_start_streaming_called(dst_vq) ||
+		    !vdec_seq_known(ctx)) {
 			ret = syna_vdec_configure_stream(ctx);
 			set_bit(SYNA_VPU_STATUS_SET_FMT, &ctx->status);
 			/**
@@ -1854,6 +1868,12 @@ static int vb2ops_vdec_start_streaming(struct vb2_queue *q, unsigned int count)
 		src_vq = v4l2_m2m_get_src_vq(m2m_ctx);
 		if (!vb2_start_streaming_called(src_vq))
 			return 0;
+
+		/* OUTPUT is streaming but the headers are not parsed yet */
+		if (!vdec_seq_known(ctx)) {
+			ignore_cap_streaming(m2m_ctx, true);
+			return 0;
+		}
 	}
 
 	ret = vdec_capture_setup(ctx);
@@ -2053,6 +2073,15 @@ static void syna_record_free_ref_display_buf(struct syna_vcodec_ctx *ctx)
 	struct v4l2_m2m_ctx *m2m_ctx = ctx->fh.m2m_ctx;
 	struct v4l2_m2m_buffer *buf, *n;
 	u32 i, idx;
+
+	/*
+	 * CAPTURE buffers queued before the first sequence is parsed carry a
+	 * placeholder layout and are not registered with the firmware yet
+	 * (that happens in vdec_capture_setup()). Keep them in the m2m queue;
+	 * userspace gets them back on its STREAMOFF after SOURCE_CHANGE.
+	 */
+	if (!vdec_seq_known(ctx))
+		return;
 
 	if (test_bit(SYNA_VPU_POOL_ON_REFS, &ctx->status)) {
 		i = 0;
