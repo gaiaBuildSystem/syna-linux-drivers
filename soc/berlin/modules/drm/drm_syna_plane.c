@@ -226,7 +226,11 @@ static const struct drm_plane_funcs syna_plane_funcs = {
 #else
 	.destroy = drm_primary_helper_destroy,
 #endif
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 3, 0))
+	.atomic_create_state = drm_atomic_helper_plane_create_state,
+#else
 	.reset = drm_atomic_helper_plane_reset,
+#endif
 	.atomic_duplicate_state = drm_atomic_helper_plane_duplicate_state,
 	.atomic_destroy_state = drm_atomic_helper_plane_destroy_state,
 	.atomic_set_property = drm_atomic_helper_plane_set_property,

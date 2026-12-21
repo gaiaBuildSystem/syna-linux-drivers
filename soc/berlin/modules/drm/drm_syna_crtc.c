@@ -315,7 +315,11 @@ static const struct drm_crtc_helper_funcs syna_crtc_helper_funcs = {
 
 static const struct drm_crtc_funcs syna_crtc_funcs = {
 	.destroy = syna_crtc_destroy,
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 3, 0))
+	.atomic_create_state = drm_atomic_helper_crtc_create_state,
+#else
 	.reset = drm_atomic_helper_crtc_reset,
+#endif
 	.set_config = drm_atomic_helper_set_config,
 	.page_flip = drm_atomic_helper_page_flip,
 	.atomic_duplicate_state = drm_atomic_helper_crtc_duplicate_state,

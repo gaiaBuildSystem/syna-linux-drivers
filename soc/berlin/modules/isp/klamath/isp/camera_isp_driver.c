@@ -754,6 +754,9 @@ static const struct v4l2_subdev_core_ops camera_isp_core_ops = {
 
 /* V4L2 subdev selection operations */
 static int camera_isp_get_selection(struct v4l2_subdev *sd,
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
+		const struct v4l2_subdev_client_info *ci,
+#endif
 		struct v4l2_subdev_state *sd_state,
 		struct v4l2_subdev_selection *sel)
 {
@@ -808,6 +811,9 @@ static int camera_isp_get_selection(struct v4l2_subdev *sd,
 }
 
 static int camera_isp_set_selection(struct v4l2_subdev *sd,
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
+		const struct v4l2_subdev_client_info *ci,
+#endif
 		struct v4l2_subdev_state *sd_state,
 		struct v4l2_subdev_selection *sel)
 {
@@ -1034,6 +1040,9 @@ static int camera_isp_program_pipeline(struct camera_isp_dev *isp_dev,
 
 /* V4L2 subdev pad operations */
 static int camera_isp_set_fmt(struct v4l2_subdev *sd,
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
+				const struct v4l2_subdev_client_info *ci,
+#endif
 				struct v4l2_subdev_state *sd_state,
 				struct v4l2_subdev_format *format)
 {
@@ -1093,7 +1102,11 @@ static int camera_isp_set_fmt(struct v4l2_subdev *sd,
 
 		/* Apply selected sensor format to CSI */
 		if (format->which == V4L2_SUBDEV_FORMAT_ACTIVE) {
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
+			ret = v4l2_subdev_call(subdev, pad, set_fmt, NULL, NULL, &sd_fmt);
+#else
 			ret = v4l2_subdev_call(subdev, pad, set_fmt, NULL, &sd_fmt);
+#endif
 			if (ret)
 				return ret;
 		}

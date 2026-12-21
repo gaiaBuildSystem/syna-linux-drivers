@@ -8728,7 +8728,7 @@ dhd_monitor_stop(struct net_device *net)
 }
 #endif /* WL_CFG80211_MONITOR */
 
-static int
+static int __maybe_unused
 dhd_monitor_ioctl(struct net_device *dev, struct ifreq *ifr, int cmd)
 {
 	return 0;
@@ -8748,7 +8748,9 @@ static const struct net_device_ops netdev_monitor_ops =
 	.ndo_open = dhd_monitor_open,
 	.ndo_stop = dhd_monitor_stop,
 #endif /* WL_CFG80211_MONITOR */
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(7, 4, 0))
 	.ndo_do_ioctl = dhd_monitor_ioctl
+#endif
 };
 
 #define CONST_SYNA_MONITOR_IFNAME_DEFAULT    "radiotap"
@@ -11678,10 +11680,14 @@ static struct net_device_ops dhd_ops_pri = {
 	.ndo_stop = dhd_pri_stop,
 	.ndo_get_stats = dhd_get_stats,
 #ifdef DHD_PCIE_NATIVE_RUNTIMEPM
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(7, 4, 0))
 	.ndo_do_ioctl = dhd_ioctl_entry_wrapper,
+#endif
 	.ndo_start_xmit = dhd_start_xmit_wrapper,
 #else
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(7, 4, 0))
 	.ndo_do_ioctl = dhd_ioctl_entry,
+#endif
 	.ndo_start_xmit = dhd_start_xmit,
 #endif /* DHD_PCIE_NATIVE_RUNTIMEPM */
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 15, 0))
@@ -11705,10 +11711,14 @@ static struct net_device_ops dhd_ops_virt = {
 #endif
 	.ndo_get_stats = dhd_get_stats,
 #ifdef DHD_PCIE_NATIVE_RUNTIMEPM
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(7, 4, 0))
 	.ndo_do_ioctl = dhd_ioctl_entry_wrapper,
+#endif
 	.ndo_start_xmit = dhd_start_xmit_wrapper,
 #else
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(7, 4, 0))
 	.ndo_do_ioctl = dhd_ioctl_entry,
+#endif
 	.ndo_start_xmit = dhd_start_xmit,
 #endif /* DHD_PCIE_NATIVE_RUNTIMEPM */
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 15, 0))

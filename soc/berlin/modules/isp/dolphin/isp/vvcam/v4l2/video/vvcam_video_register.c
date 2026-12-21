@@ -838,7 +838,11 @@ static int vvcam_videoc_try_fmt_vid_cap(struct file *file, void *priv,
 #else
     vvcam_video_vfmt_to_mfmt(f, &sd_fmt);
 #endif
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
+    ret = v4l2_subdev_call(subdev, pad, set_fmt, NULL, &sd_state, &sd_fmt);
+#else
     ret = v4l2_subdev_call(subdev, pad, set_fmt, &sd_state, &sd_fmt);
+#endif
     if (ret) {
         return ret;
     }
@@ -907,7 +911,11 @@ static int vvcam_videoc_s_fmt_vid_cap(struct file *file, void *priv,
     vvcam_video_vfmt_to_mfmt(f, &sd_fmt);
 #endif
 
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
+    ret = v4l2_subdev_call(subdev, pad, set_fmt, NULL, &sd_state, &sd_fmt);
+#else
     ret = v4l2_subdev_call(subdev, pad, set_fmt, &sd_state, &sd_fmt);
+#endif
     if (ret) {
         return ret;
     }

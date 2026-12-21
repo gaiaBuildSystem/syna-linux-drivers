@@ -379,7 +379,11 @@ static struct v4l2_mbus_framefmt *__dw_mipi_csi_get_format(
 	return &dev->format;
 }
 
-static int dw_mipi_csi_set_fmt(struct v4l2_subdev *sd, struct v4l2_subdev_state *state,
+static int dw_mipi_csi_set_fmt(struct v4l2_subdev *sd,
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
+		const struct v4l2_subdev_client_info *ci,
+#endif
+		struct v4l2_subdev_state *state,
 		struct v4l2_subdev_format *fmt)
 {
 	struct mipi_csi_dev *dev = v4l2_get_subdevdata(sd);
@@ -406,7 +410,11 @@ static int dw_mipi_csi_set_fmt(struct v4l2_subdev *sd, struct v4l2_subdev_state 
 			if (!subdev)
 				pr_err("subdev is null\n");
 			fmt->pad = 0;
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
+			ret = v4l2_subdev_call(subdev, pad, set_fmt, NULL, NULL, &sensor_fmt);
+#else
 			ret = v4l2_subdev_call(subdev, pad, set_fmt, NULL, &sensor_fmt);
+#endif
 			if (ret)
 				pr_debug("%s set_fmt failed %d\n", __func__, ret);
 			else

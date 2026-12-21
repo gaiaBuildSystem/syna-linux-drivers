@@ -9905,7 +9905,7 @@ wl_cfgnan_nmi_start_xmit(struct sk_buff *skb, struct net_device *ndev)
 	return 0;
 }
 
-static int
+static int __maybe_unused
 wl_cfgnan_nmi_if_dummy_do_ioctl(struct net_device *net, struct ifreq *ifr, int cmd)
 {
 	WL_DBG(("(%s) NMI aware iface do_ioctl cmd %d \n", __FUNCTION__, cmd));
@@ -9915,7 +9915,9 @@ wl_cfgnan_nmi_if_dummy_do_ioctl(struct net_device *net, struct ifreq *ifr, int c
 static const struct net_device_ops wl_cfgnan_nmi_if_ops = {
 	.ndo_open       = wl_cfgnan_nmi_if_dummy_open,
 	.ndo_stop       = wl_cfgnan_nmi_if_dummy_close,
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(7, 4, 0))
 	.ndo_do_ioctl   = wl_cfgnan_nmi_if_dummy_do_ioctl,
+#endif
 	.ndo_start_xmit = wl_cfgnan_nmi_start_xmit,
 };
 

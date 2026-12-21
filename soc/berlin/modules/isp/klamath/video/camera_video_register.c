@@ -8,6 +8,7 @@
  */
 
 #include <linux/module.h>
+#include <linux/version.h>
 #include <linux/platform_device.h>
 #include <linux/slab.h>
 #include <media/v4l2-device.h>
@@ -507,7 +508,11 @@ static int camera_videoc_try_fmt_vid_cap_mplane(struct file *file, void *priv,
 
 	mfmt.pad = pad->index;
 	mfmt.which = V4L2_SUBDEV_FORMAT_TRY;
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
+	ret = v4l2_subdev_call(subdev, pad, set_fmt, NULL, &sd_state, &mfmt);
+#else
 	ret = v4l2_subdev_call(subdev, pad, set_fmt, &sd_state, &mfmt);
+#endif
 	if (ret)
 		return ret;
 
@@ -577,7 +582,11 @@ static int camera_videoc_s_fmt_vid_cap_mplane(struct file *file, void *priv,
 		return ret;
 	}
 
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
+	ret = v4l2_subdev_call(subdev, pad, set_fmt, NULL, &sd_state, &sd_fmt);
+#else
 	ret = v4l2_subdev_call(subdev, pad, set_fmt, &sd_state, &sd_fmt);
+#endif
 	if (ret) {
 		pr_err("%s %d error %d!!\n", __func__, __LINE__, ret);
 		return ret;
